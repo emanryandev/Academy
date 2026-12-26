@@ -1,193 +1,83 @@
-# 🎓 Academy — Comprehensive Project Documentation
+# Academy
 
-> **Last Updated:** 2026-07-30  
-> **Version:** Laravel 13.x  
-> **Status:** In Development
+Learning management system built with Laravel 13. Students browse courses, watch session
+content and track progress; administrators manage courses, sessions, users, settings and
+licenses for the bundled Maxtree Tool desktop plugin.
 
----
+## Architecture
 
-## 📋 Table of Contents
+![Academy architecture](docs/diagrams/academy_architecture.png)
 
-1. [Project Overview](#project-overview)
-2. [Technical Requirements](#technical-requirements)
-3. [Project Structure](#project-structure)
-4. [Database](#database)
-5. [Models](#models)
-6. [Routes](#routes)
-7. [Controllers](#controllers)
-8. [Services Layer](#services-layer)
-9. [Middleware](#middleware)
-10. [API Resources](#api-resources)
-11. [Views](#views)
-12. [Security](#security)
-13. [Docker & Infrastructure](#docker--infrastructure)
-14. [Installation & Setup](#installation--setup)
+## Data model
 
----
+![Academy data model](docs/diagrams/academy_data_model.png)
 
-## Project Overview
+## Features
 
-**Academy** is an integrated Learning Management System (LMS) built with **Laravel**. It allows instructors to manage courses and sessions, and enables students to track their educational progress.
+- Authentication: register, login, logout and Google OAuth (Laravel Socialite), rate limited.
+- Course management: create, edit and delete courses and their sessions; reorder sessions.
+- Student area: dashboard with progress percentage, active courses, session completion tracking.
+- User management: enable or disable users, assign courses, adjust Maxtree licenses.
+- Project showcase: landing page projects with images; customizable settings and links.
+- Maxtree Tool: public installer download route plus license and auth API for the desktop plugin.
+- Security: CSP and security headers middleware, admin route guard, request throttling.
 
-### Key Features
+## Stack
 
-| Feature | Description |
-|---------|-------------|
-| 🔐 **Authentication System** | Login/Logout (with upcoming Google OAuth support). |
-| 🎓 **Course Management** | Create, edit, and delete courses and their respective sessions. |
-| 👥 **User Management** | Full control over users and their permissions. |
-| 📊 **Progress Tracking** | A sequential tracking system for student session completion. |
-| 🗂️ **Project Showcase** | A portfolio page to showcase projects. |
-| ⚙️ **Customizable Settings** | External links configurable via the Admin Panel. |
-| 🛡️ **Advanced Security** | CSP Headers, Rate Limiting, Admin Guard. |
+- PHP `^8.3`, Laravel `^13.8`, Laravel Sanctum, Laravel Socialite, L5-Swagger
+- Vite 8, Tailwind CSS 4, Alpine.js
+- MySQL (see `.env.example`), Docker Compose for local development
+- PHPUnit 12, Larastan, Pint
 
----
-
-## Technical Requirements
-
-### Backend
-| Package | Version | Purpose |
-|---------|---------|---------|
-| **PHP** | `^8.3` | Core programming language |
-| **Laravel Framework** | `^13.8` | Main framework |
-| **Laravel Socialite** | `^5.28` | Google OAuth Authentication |
-| **Laravel Tinker** | `^3.0` | Development REPL |
-| **DarkaOnline L5-Swagger** | `^11.1` | API Documentation |
-
-### Dev Dependencies
-| Package | Version | Purpose |
-|---------|---------|---------|
-| **Larastan** | `^3.10` | Static Analysis (PHPStan for Laravel) |
-| **Laravel Pint** | `^1.27` | Code Style Formatter |
-| **Laravel Pail** | `^1.2.5` | Real-time Log Viewer |
-| **PHPUnit** | `^12.5.12` | Testing Framework |
-
-### Frontend
-| Package | Version | Purpose |
-|---------|---------|---------|
-| **Vite** | `^8.0.0` | Asset Bundler |
-| **TailwindCSS** | `^4.0.0` | CSS Framework |
-| **Alpine.js** | `^3.15.12` | Lightweight JS Framework |
-
----
-
-## Project Structure
+## Project structure
 
 ```
-Gorge/
-├── app/
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Admin/
-│   │   │   │   ├── AdminController.php          # Settings and Projects
-│   │   │   │   ├── AdminCourseController.php    # Course CRUD
-│   │   │   │   ├── AdminSessionController.php   # Session CRUD
-│   │   │   │   └── AdminUserController.php      # User Management
-│   │   │   ├── Authentication/
-│   │   │   │   └── AuthController.php           # Login/Register/Logout
-│   │   │   └── Users/
-│   │   │       └── UserController.php           # Student Dashboard
-│   │   ├── Middleware/
-│   │   │   ├── AdminMiddleware.php              # Admin routes protection
-│   │   │   └── SecurityHeadersMiddleware.php    # HTTP Security Headers
-│   │   ├── Requests/                            # Form Request Validation
-│   │   └── Resources/                           # API JSON Resources
-│   ├── Models/
-│   │   ├── User.php
-│   │   ├── Course.php
-│   │   ├── Session.php
-│   │   ├── Project.php
-│   │   └── Setting.php
-│   └── Services/
-│       ├── UserServices/
-│       ├── ProjectServices/
-│       └── SettingServices/
-├── database/
-│   └── migrations/                              # Database schema migrations
-├── resources/
-│   └── views/
-│       ├── index.blade.php                     # Landing Page
-│       ├── Admin/                              # Admin and Student Dashboards
-│       └── Login/                              # Login and Registration pages
-├── routes/
-│   └── web.php                                 # All application routes
-├── docker/                                     # Docker Configuration files
-└── docker-compose.yml
+app/
+  Http/Controllers/
+    Admin/           Admin dashboard, courses, sessions, users
+    Authentication/  Register, login, Google OAuth
+    Users/           Student dashboard and course views
+  Http/Middleware/   AdminMiddleware, SecurityHeadersMiddleware
+  Models/            User, Course, Session, Project, Setting
+  Services/          UserLifeCycleService, UserService, ProjectService, SettingService
+database/migrations/ Schema for users, courses, sessions, pivots, projects, settings
+resources/views/     Landing, admin and student pages
+routes/web.php       Public, admin and student routes
+Maxtree_Tool/        Desktop plugin sources and packaging assets
+docker/              Docker configuration files
 ```
 
----
+## Routes overview
 
-## Database
+| Area | Routes |
+|---|---|
+| Public | `GET /`, `/login`, `/register`, `POST /logout`, `GET /maxtree/download` |
+| Student | `/user/*` dashboard, courses and session progress (authenticated) |
+| Admin | `/admin/*` dashboard, settings, projects, courses, sessions, users, Maxtree licenses |
 
-### Simplified ERD (Entity Relationship Diagram)
+## Data model summary
 
-- **users**: User data and role identification (Admin vs Student).
-- **courses**: Course details (Title, Price, Description, Image).
-- **course_sessions**: Course sessions (Order, Links).
-- **course_user**: Pivot table for student enrollment in courses (status).
-- **session_user**: Pivot table tracking student progress (is_completed).
-- **projects**: Projects displayed on the landing page.
-- **settings**: Platform settings and external links for resources.
+- `users` with role and status fields
+- `courses` with sessions in `course_sessions`
+- `course_user` enrollment pivot with status
+- `session_user` progress pivot with completion flag
+- `projects` and `settings` for site content
 
----
+## Local setup
 
-## Routes
-
-### 🌐 Public Routes
-- `GET /` — Landing page.
-- `GET/POST /login`, `/register` — Authentication.
-- `POST /logout` — Logout.
-
-### 🔒 Admin Routes (`/admin/*`)
-- **Dashboard & Settings**: General management of platform settings and projects.
-- **Course Management**: Create, edit, delete, and browse courses.
-- **Session Management**: Link sessions to courses and reorder them.
-- **User Management**: Enable/disable users, assign courses to students, and delete users.
-
-### 👤 Student Routes (`/user/*`)
-- **Dashboard**: View statistics (progress percentage, active courses).
-- **Explore Courses**: Browse available new courses.
-- **My Courses & Course Details**: Watch sessions and mark available sessions as completed.
-
----
-
-## Services Layer
-The project utilizes the Services pattern to separate Business Logic from Controllers:
-- **`UserLifeCycleService`**: Calculates statistics, determines accessible sessions, and sequentially controls student progress.
-- **`UserService`**: User querying, registration, and login logic.
-- **`ProjectService` & `SettingService`**: Lightweight services for handling settings and projects.
-
----
-
-## Installation & Setup
-
-### Via Composer & NPM
 ```bash
-# 1. Install dependencies
+cp .env.example .env
 composer install
 npm install
-
-# 2. Setup Environment
-cp .env.example .env
 php artisan key:generate
-
-# 3. Setup Database (Uses SQLite by default in development)
-touch database/database.sqlite
-php artisan migrate
-
-# 4. Run the Project
-composer run dev
+php artisan migrate --seed
+php artisan serve
 ```
 
-### Via Docker
-The project includes a `docker-compose.yml` defining the following services:
-- `gorge-app` (PHP-FPM)
-- `gorge-nginx`
-- `gorge-db` (MySQL 8)
-- `gorge-redis`
-- `gorge-worker` (Queue Worker)
+Docker configuration is provided in `docker/` and `docker-compose.yml`.
 
-To run via Docker:
-```bash
-docker-compose up -d
-```
+## Security notes
+
+- Never commit `.env`, credentials or generated keys.
+- Admin routes require authentication plus `AdminMiddleware`.
+- Authentication endpoints are rate limited (`throttle:auth`).
