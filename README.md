@@ -6,11 +6,11 @@ licenses for the bundled Maxtree Tool desktop plugin.
 
 ## Architecture
 
-![Academy architecture](docs/diagrams/academy_architecture.png)
+<p align="center"><img src="docs/diagrams/academy_architecture.png" alt="Academy architecture" width="832"></p>
 
 ## Data model
 
-![Academy data model](docs/diagrams/academy_data_model.png)
+<p align="center"><img src="docs/diagrams/academy_data_model.png" alt="Academy data model" width="795"></p>
 
 ## Features
 
